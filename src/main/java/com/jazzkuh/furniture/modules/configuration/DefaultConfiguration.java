@@ -8,19 +8,13 @@ import lombok.Getter;
 public class DefaultConfiguration extends ConfigurateConfig {
     private final String version;
 
-    private final String mongoAddress;
-    private final Integer mongoPort;
-    private final String mongoUsername;
-    private final String mongoPassword;
+    private final String mongoConnectionString;
 
     public DefaultConfiguration() {
         super(FurniturePlugin.getInstance().getDataPath(), "config.yml");
 
-        this.version = rootNode.node("_version").getString("1");
+        this.version = this.rootNode.node("_version").getString("1");
 
-        this.mongoAddress = rootNode.node("mongodb", "address").getString("localhost");
-        this.mongoPort = rootNode.node("mongodb", "port").getInt(27017);
-        this.mongoUsername = rootNode.node("mongodb", "username").getString("CHANGE_ME");
-        this.mongoPassword = rootNode.node("mongodb", "password").getString("CHANGE_ME");
+        this.mongoConnectionString = this.rootNode.node("mongodb", "url").getString("mongodb://user:password@localhost:27017/furniture_data?authSource=admin");
     }
 }

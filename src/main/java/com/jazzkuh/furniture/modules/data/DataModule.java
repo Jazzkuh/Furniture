@@ -27,16 +27,13 @@ public class DataModule extends SpigotModule<FurniturePlugin> {
 
 	@Override
 	public void onEnable() {
-		String host = FurniturePlugin.getDefaultConfiguration().getMongoAddress();
-		int port = FurniturePlugin.getDefaultConfiguration().getMongoPort();
-		String user = FurniturePlugin.getDefaultConfiguration().getMongoUsername();
-		String password = FurniturePlugin.getDefaultConfiguration().getMongoPassword();
+		String connectionString = FurniturePlugin.getDefaultConfiguration().getMongoConnectionString();
 
 		GsonBuilder builder = new GsonBuilder();
 		builder.registerTypeHierarchyAdapter(ItemStack.class, new ItemStackAdapter());
 
-		setMongoClient(new MongoClient(host, port, user, password, builder.create()));
-		setMongoScope(this.mongoClient.getScopeInternal("furniture_data"));
+		this.setMongoClient(new MongoClient(connectionString, builder.create()));
+		this.setMongoScope(this.mongoClient.getScope());
 	}
 
 	@Override

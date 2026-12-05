@@ -6,28 +6,28 @@ import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClients;
 import org.bson.UuidRepresentation;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public final class MongoClient {
     private final com.mongodb.client.MongoClient mongoClient;
-    private final Map<String, MongoScope> databaseMap;
-    private final Gson gson;
+    private final MongoScope scope;
 
-    public MongoClient(String host, int port, String user, String password, Gson gson) {
-        MongoClientSettings mongoClientSettings = MongoClientSettings.builder()
-                .uuidRepresentation(UuidRepresentation.JAVA_LEGACY)
-                .applyConnectionString(new ConnectionString("mongodb://" + user + ":" + password + "@" + host + ":" + port)).build();
+    public MongoClient(String connectionString, Gson gson) {
+        ConnectionString parsedConnectionString = new ConnectionString(connectionString);
+        String database = parsedConnectionString.getDatabase();
+        if (database == null || database.isBlank()) {
+            throw new IllegalStateException("The MongoDB connection URI must include a database name, e.g. mongodb://user:password@host:27017/furniture?authSource=admin");
+        }
+
+        MongoClientSettings mongoClientSettings = MongoClientSettings.builder().uuidRepresentation(UuidRepresentation.JAVA_LEGACY).applyConnectionString(parsedConnectionString).build();
+
         this.mongoClient = MongoClients.create(mongoClientSettings);
-        this.gson = gson;
-        this.databaseMap = new HashMap<>();
+        this.scope = new MongoScope(this.mongoClient.getDatabase(database), gson);
     }
 
-    public MongoScope getScopeInternal(String database) {
-        return databaseMap.computeIfAbsent(database, name -> new MongoScope(mongoClient.getDatabase(name), gson));
+    public MongoScope getScope() {
+        return this.scope;
     }
 
     public void close() {
-        mongoClient.close();
+        this.mongoClient.close();
     }
 }
