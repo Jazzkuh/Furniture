@@ -113,7 +113,7 @@
         <dependency>
             <groupId>org.purpurmc.purpur</groupId>
             <artifactId>purpur-api</artifactId>
-            <version>26.2.build.2633-stable</version>
+            <version>26.4.1.build.2668-experimental</version>
             <scope>provided</scope>
         </dependency>
 
@@ -127,21 +127,21 @@
         <dependency>
             <groupId>com.github.Jazzkuh.CommandLibrary</groupId>
             <artifactId>spigot</artifactId>
-            <version>26.2-local</version>
+            <version>a934b1cc38</version>
             <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>com.github.Jazzkuh.InventoryLib</groupId>
             <artifactId>spigot</artifactId>
-            <version>26.2-local</version>
+            <version>8b88cc28c9</version>
             <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>com.github.Jazzkuh.ModuleManager</groupId>
             <artifactId>spigot</artifactId>
-            <version>26.2-local</version>
+            <version>b1c2b8d9ca</version>
             <scope>compile</scope>
         </dependency>
 
@@ -149,7 +149,7 @@
             <groupId>org.spongepowered</groupId>
             <artifactId>configurate-yaml</artifactId>
             <version>4.2.0</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
 
         <dependency>
