@@ -20,6 +20,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,8 +43,9 @@ public class FurnitureModule extends SpigotModule<FurniturePlugin> {
         Resolvers.register(FurnitureModel.class, new FurnitureResolver());
 
         loadFurniture();
+        new File(FurniturePlugin.getInstance().getDataFolder(), "import").mkdirs();
 
-        registerComponent(new FurnitureCommand(this, dataModule));
+        registerComponent(new FurnitureCommand(this, dataModule, new FurnitureImporter(this, dataModule)));
         registerComponent(new ItemModifierCommand());
 
         registerComponent(new FurniturePlaceListener(this));

@@ -2,6 +2,7 @@ package com.jazzkuh.furniture.modules.furniture.listeners;
 
 import com.jazzkuh.furniture.FurniturePlugin;
 import com.jazzkuh.furniture.framework.furniture.FurnitureEntity;
+import com.jazzkuh.furniture.framework.furniture.FurniturePlacement;
 import com.jazzkuh.furniture.framework.furniture.FurnitureSize;
 import com.jazzkuh.furniture.modules.furniture.FurnitureModule;
 import com.jazzkuh.furniture.utils.ChatUtils;
@@ -38,13 +39,34 @@ public class FurnitureRemoveEntityListener implements Listener {
         Block clickedBlock = event.getClickedBlock();
         if (clickedBlock == null) return;
 
+        Block surfaceBlock = clickedBlock.getRelative(event.getBlockFace());
+        for (Entity entity : surfaceBlock.getWorld().getNearbyEntities(surfaceBlock.getLocation().add(0.5D, 0.5D, 0.5D), 1, 1, 1)) {
+            if (!(entity instanceof ItemDisplay display)) continue;
+
+            FurnitureEntity furnitureEntity = furnitureModule.getFurnitureEntity(display);
+            if (furnitureEntity == null || furnitureEntity.getPlacement() == FurniturePlacement.FLOOR || !furnitureEntity.getTransparent()) continue;
+            if (furnitureEntity.getBlockFace() != event.getBlockFace() || !furnitureEntity.getBlockLocation().getBlock().equals(surfaceBlock)) continue;
+
+            if (!player.hasPermission("furniture.common.break")) {
+                player.sendMessage(ChatUtils.prefix("Furniture", "<error>You do not have permission to remove this."));
+                event.setCancelled(true);
+                return;
+            }
+
+            if (!player.isSneaking()) return;
+
+            player.sendMessage(ChatUtils.prefix("Furniture", "<gray>Removed furniture."));
+            display.remove();
+            return;
+        }
+
         Block block = clickedBlock.getLocation().add(0, 1, 0).getBlock();
 
         for (Entity entity : block.getWorld().getNearbyEntities(block.getLocation(), 1, 1.5, 1)) {
             if (!(entity instanceof ItemDisplay display)) continue;
 
             FurnitureEntity furnitureEntity = furnitureModule.getFurnitureEntity(display);
-            if (furnitureEntity == null) continue;
+            if (furnitureEntity == null || furnitureEntity.getPlacement() != FurniturePlacement.FLOOR) continue;
             if (!furnitureEntity.getTransparent()) continue;
 
             Location foundLocation = furnitureEntity.getBlockLocation();
